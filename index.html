@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SimplyDoors - Pricing Matrix Sandbox</title>
+    <style>
+        :root {
+            --brand-green: #7cc243;
+            --brand-dark: #1d2b1d;
+            --brand-light: #f6fbf2;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            color: var(--brand-dark);
+            margin: 0;
+            font-size: 2.2em;
+            font-weight: 800;
+        }
+        .header p {
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-top: 4px solid var(--brand-green);
+        }
+        h2 {
+            margin-top: 0;
+            color: var(--brand-dark);
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #f8f9fa;
+            color: #555;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+        input[type="number"] {
+            width: 80px;
+            padding: 8px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+        }
+        input[type="number"]:focus {
+            border-color: var(--brand-green);
+            outline: none;
+            background: var(--brand-light);
+        }
+        .scenario-box {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .scenario-box h3 {
+            margin: 0 0 10px 0;
+            color: var(--brand-dark);
+            font-size: 1.1em;
+        }
+        .scenario-details {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .result-total {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #ddd;
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--brand-green);
+        }
+        .result-margin {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            background: #fffdf0;
+            border: 1px solid #ffc107;
+            padding: 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            color: #d39e00;
+        }
+        .btn-export {
+            display: block;
+            width: 100%;
+            background: var(--brand-dark);
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+            text-transform: uppercase;
+        }
+        .btn-export:hover {
+            background: #2c402c;
+        }
+        .type-badge {
+            font-size: 11px;
+            background: #e9ecef;
+            padding: 3px 6px;
+            border-radius: 4px;
+            color: #555;
+            font-weight: bold;
+        }
+        @media (max-width: 900px) {
+            .container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>SimplyDoors</h1>
+    <p>Live Pricing Matrix Sandbox</p>
+</div>
+
+<div class="container">
+    <div class="card">
+        <h2>Adjust Pricing Variables</h2>
+        <p style="font-size: 13px; color: #666; margin-bottom: 20px;">Change the proposed values below. The test scenarios on the right will recalculate instantly.</p>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Item</th>
+                    <th>Type</th>
+                    <th>Current</th>
+                    <th>Proposed Value</th>
+                </tr>
+            </thead>
+            <tbody id="matrixBody">
+                </tbody>
+        </table>
+        
+        <button class="btn-export" onclick="exportData()">📋 Copy Pricing for Developer</button>
+    </div>
+
+    <div class="card">
+        <h2>Live Impact Preview</h2>
+        
+        <div class="scenario-box">
+            <h3>Scenario A: Standard Interior Job</h3>
+            <div class="scenario-details">
+                <strong>Qty:</strong> 3 Doors<br>
+                <strong>Specs:</strong> Interior, Swing, No Machining, Standard Slab, Standard Size<br>
+                <strong>Labor:</strong> 3 Removals, 0 Trip Days, Standard Site
+            </div>
+            <div class="result-row"><span>Internal Base Cost:</span> <strong id="scA_base"></strong></div>
+            <div class="result-row"><span>Removals & Fees:</span> <strong id="scA_fees"></strong></div>
+            <div class="result-row"><span>Total Internal Cost:</span> <strong id="scA_internal"></strong></div>
+            <div class="result-total"><span>Retail Price (100% Markup):</span> <span id="scA_retail"></span></div>
+            <div class="result-margin"><span>Min. Price (Maintains 35% Margin):</span> <span id="scA_min"></span></div>
+        </div>
+
+        <div class="scenario-box">
+            <h3>Scenario B: Premium Exterior Upgrade</h3>
+            <div class="scenario-details">
+                <strong>Qty:</strong> 2 Doors<br>
+                <strong>Specs:</strong> Exterior, Slider, Machining Yes, Premium Slab, Oversized Panel<br>
+                <strong>Labor:</strong> 2 Removals, 1 Trip Day, Lived-In Home (15%)
+            </div>
+            <div class="result-row"><span>Internal Base Cost:</span> <strong id="scB_base"></strong></div>
+            <div class="result-row"><span>Removals & Fees:</span> <strong id="scB_fees"></strong></div>
+            <div class="result-row"><span>Total Internal Cost:</span> <strong id="scB_internal"></strong></div>
+            <div class="result-total"><span>Retail Price (100% Markup):</span> <span id="scB_retail"></span></div>
+            <div class="result-margin"><span>Min. Price (Maintains 35% Margin):</span> <span id="scB_min"></span></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Master configuration of variables
+    const variables = [
+        { id: 'loc_int', cat: 'Location', name: 'Interior', type: '$', current: 50 },
+        { id: 'loc_ext', cat: 'Location', name: 'Exterior', type: '$', current: 100 },
+        { id: 'op_slab', cat: 'Operating', name: 'Slab Only', type: '$', current: 0 },
+        { id: 'op_swing', cat: 'Operating', name: 'Swing', type: '$', current: 25 },
+        { id: 'op_slider', cat: 'Operating', name: 'Slider', type: '$', current: 100 },
+        { id: 'op_pivot', cat: 'Operating', name: 'Pivot', type: '$', current: 200 },
+        { id: 'op_barn', cat: 'Operating', name: 'Barn', type: '$', current: 35 },
+        { id: 'op_fold', cat: 'Operating', name: 'Folding', type: '$', current: 75 },
+        { id: 'mach_no', cat: 'Machining', name: 'No Machining', type: '$', current: 0 },
+        { id: 'mach_yes', cat: 'Machining', name: 'Yes Machining', type: '$', current: 50 },
+        { id: 'slab_std', cat: 'Slab Type', name: 'Standard Slab', type: 'Multiplier', current: 0 },
+        { id: 'slab_cust', cat: 'Slab Type', name: 'Custom Slab', type: 'Multiplier', current: 0.5 },
+        { id: 'slab_prem', cat: 'Slab Type', name: 'Premium Slab', type: 'Multiplier', current: 1.5 },
+        { id: 'panel_std', cat: 'Panel Size', name: 'Standard Size', type: 'Multiplier', current: 1 },
+        { id: 'panel_over', cat: 'Panel Size', name: 'Oversized', type: 'Multiplier', current: 1.25 },
+        { id: 'rem_cost', cat: 'Labor', name: 'Removal (Per Slab)', type: '$', current: 50 },
+        { id: 'trip_cost', cat: 'Labor', name: 'Trip Charge (Per Day)', type: '$', current: 50 },
+        { id: 'mult_lived', cat: 'Site Adders', name: 'Lived-In Home', type: '%', current: 15 },
+        { id: 'mult_access', cat: 'Site Adders', name: 'Limited Access', type: '%', current: 10 }
+    ];
+
+    const formatMoney = (amount) => amount.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+
+    function init() {
+        const tbody = document.getElementById('matrixBody');
+        variables.forEach(v => {
+            const step = v.type === '$' || v.type === '%' ? '1' : '0.01';
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${v.cat}</strong></td>
+                    <td>${v.name}</td>
+                    <td><span class="type-badge">${v.type}</span></td>
+                    <td style="color:#888;">${v.current}</td>
+                    <td>
+                        <input type="number" id="${v.id}" value="${v.current}" step="${step}" oninput="calculateScenarios()">
+                    </td>
+                </tr>
+            `;
+        });
+        calculateScenarios();
+    }
+
+    function getVal(id) {
+        return parseFloat(document.getElementById(id).value) || 0;
+    }
+
+    function calculateScenarios() {
+        // --- SCENARIO A: 3x Interior, Swing, Standard, Standard, 3 Removals ---
+        let baseA = getVal('loc_int') + getVal('op_swing') + getVal('mach_no');
+        let slabAdderA = (getVal('loc_int') + getVal('op_swing')) * getVal('slab_std');
+        let prePanelA = baseA + slabAdderA;
+        let panelAdjA = prePanelA * getVal('panel_std');
+        
+        let doorCostA = panelAdjA * 3;
+        let remCostA = 3 * getVal('rem_cost');
+        let feesA = remCostA + 0; // 0 trip days
+        
+        let internalA = doorCostA + feesA; // No site multipliers
+        let retailA = internalA * 2;
+        let minA = internalA / 0.65; // 35% margin floor
+
+        document.getElementById('scA_base').innerText = formatMoney(doorCostA);
+        document.getElementById('scA_fees').innerText = formatMoney(feesA);
+        document.getElementById('scA_internal').innerText = formatMoney(internalA);
+        document.getElementById('scA_retail').innerText = formatMoney(retailA);
+        document.getElementById('scA_min').innerText = formatMoney(minA);
+
+        // --- SCENARIO B: 2x Exterior, Slider, Machining, Premium, Oversized, 2 Removals, 1 Trip, Lived In ---
+        let baseB = getVal('loc_ext') + getVal('op_slider') + getVal('mach_yes');
+        let slabAdderB = (getVal('loc_ext') + getVal('op_slider')) * getVal('slab_prem');
+        let prePanelB = baseB + slabAdderB;
+        let panelAdjB = prePanelB * getVal('panel_over');
+        
+        let doorCostB = panelAdjB * 2;
+        let remCostB = 2 * getVal('rem_cost');
+        let tripCostB = 1 * getVal('trip_cost');
+        
+        // Multiplier applies to door + removals
+        let livedInAdder = (doorCostB + remCostB) * (getVal('mult_lived') / 100);
+        let feesB = remCostB + tripCostB + livedInAdder;
+
+        let internalB = doorCostB + feesB;
+        let retailB = internalB * 2;
+        let minB = internalB / 0.65;
+
+        document.getElementById('scB_base').innerText = formatMoney(doorCostB);
+        document.getElementById('scB_fees').innerText = formatMoney(feesB);
+        document.getElementById('scB_internal').innerText = formatMoney(internalB);
+        document.getElementById('scB_retail').innerText = formatMoney(retailB);
+        document.getElementById('scB_min').innerText = formatMoney(minB);
+    }
+
+    function exportData() {
+        let exportStr = "SimplyDoors Team Pricing Export:\n\n";
+        variables.forEach(v => {
+            let newVal = getVal(v.id);
+            if (newVal !== v.current) {
+                exportStr += `${v.cat} - ${v.name}: CHANGED from ${v.current} to ${newVal}\n`;
+            } else {
+                exportStr += `${v.cat} - ${v.name}: ${v.current} (No Change)\n`;
+            }
+        });
+        
+        navigator.clipboard.writeText(exportStr).then(() => {
+            alert("Pricing copied to clipboard! Paste this back into the chat so the developer can update your app.");
+        }).catch(err => {
+            alert("Could not copy automatically. Please take a screenshot of your changes.");
+        });
+    }
+
+    window.onload = init;
+</script>
+
+</body>
+</html>
