@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SimplyDoors - Pricing Matrix Sandbox</title>
+    <title>SimplyDoors - Live Pricing Sandbox</title>
     <style>
         :root {
             --brand-green: #7cc243;
@@ -36,7 +36,7 @@
         }
         .container {
             display: grid;
-            grid-template-columns: 1.5fr 1fr;
+            grid-template-columns: 1.2fr 1fr;
             gap: 20px;
             max-width: 1400px;
             margin: 0 auto;
@@ -70,7 +70,7 @@
             text-transform: uppercase;
             font-size: 12px;
         }
-        input[type="number"] {
+        input[type="number"].matrix-input {
             width: 80px;
             padding: 8px;
             border: 2px solid #ccc;
@@ -79,55 +79,10 @@
             font-weight: bold;
             text-align: center;
         }
-        input[type="number"]:focus {
+        input[type="number"].matrix-input:focus {
             border-color: var(--brand-green);
             outline: none;
             background: var(--brand-light);
-        }
-        .scenario-box {
-            background: #f8f9fa;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            padding: 15px;
-            margin-bottom: 20px;
-        }
-        .scenario-box h3 {
-            margin: 0 0 10px 0;
-            color: var(--brand-dark);
-            font-size: 1.1em;
-        }
-        .scenario-details {
-            font-size: 13px;
-            color: #666;
-            margin-bottom: 15px;
-            line-height: 1.4;
-        }
-        .result-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 8px;
-            font-size: 14px;
-        }
-        .result-total {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 10px;
-            padding-top: 10px;
-            border-top: 2px solid #ddd;
-            font-size: 18px;
-            font-weight: bold;
-            color: var(--brand-green);
-        }
-        .result-margin {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 10px;
-            background: #fffdf0;
-            border: 1px solid #ffc107;
-            padding: 10px;
-            border-radius: 4px;
-            font-weight: bold;
-            color: #d39e00;
         }
         .btn-export {
             display: block;
@@ -155,6 +110,59 @@
             color: #555;
             font-weight: bold;
         }
+
+        /* Simulator Styles */
+        .simulator-box {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .sim-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px dashed #ccc;
+        }
+        .sim-input-wrap label {
+            display: block; font-weight: bold; font-size: 0.75em; color: #555; margin-bottom: 4px; text-transform: uppercase;
+        }
+        .sim-grid select, .sim-grid input {
+            width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; box-sizing: border-box;
+        }
+        .sim-grid select:focus, .sim-grid input:focus { border-color: var(--brand-green); outline: none; }
+        
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+        .result-total {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #ddd;
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--brand-green);
+        }
+        .result-margin {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            background: #fffdf0;
+            border: 1px solid #ffc107;
+            padding: 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            color: #d39e00;
+        }
+
         @media (max-width: 900px) {
             .container { grid-template-columns: 1fr; }
         }
@@ -170,7 +178,7 @@
 <div class="container">
     <div class="card">
         <h2>Adjust Pricing Variables</h2>
-        <p style="font-size: 13px; color: #666; margin-bottom: 20px;">Change the proposed values below. The test scenarios on the right will recalculate instantly.</p>
+        <p style="font-size: 13px; color: #666; margin-bottom: 20px;">Change the proposed values below. The simulator on the right will recalculate instantly using these numbers.</p>
         
         <table>
             <thead>
@@ -190,40 +198,91 @@
     </div>
 
     <div class="card">
-        <h2>Live Impact Preview</h2>
+        <h2>Live Impact Simulator</h2>
+        <p style="font-size: 13px; color: #666; margin-bottom: 20px;">Configure a test door to see how your proposed matrix numbers impact the final math.</p>
         
-        <div class="scenario-box">
-            <h3>Scenario A: Standard Interior Job</h3>
-            <div class="scenario-details">
-                <strong>Qty:</strong> 3 Doors<br>
-                <strong>Specs:</strong> Interior, Swing, No Machining, Standard Slab, Standard Size<br>
-                <strong>Labor:</strong> 3 Removals, 0 Trip Days, Standard Site
+        <div class="simulator-box">
+            
+            <div class="sim-grid">
+                <div class="sim-input-wrap">
+                    <label>Location</label>
+                    <select id="sim_loc" onchange="calculateScenarios()">
+                        <option value="loc_int">Interior</option>
+                        <option value="loc_ext">Exterior</option>
+                    </select>
+                </div>
+                <div class="sim-input-wrap">
+                    <label>Operating Type</label>
+                    <select id="sim_op" onchange="calculateScenarios()">
+                        <option value="op_slab">Slab Only</option>
+                        <option value="op_swing" selected>Swing</option>
+                        <option value="op_slider">Slider</option>
+                        <option value="op_pivot">Pivot</option>
+                        <option value="op_barn">Barn</option>
+                        <option value="op_fold">Folding</option>
+                    </select>
+                </div>
+                <div class="sim-input-wrap">
+                    <label>Machining</label>
+                    <select id="sim_mach" onchange="calculateScenarios()">
+                        <option value="mach_no">No</option>
+                        <option value="mach_yes">Yes</option>
+                    </select>
+                </div>
+                <div class="sim-input-wrap">
+                    <label>Slab Type</label>
+                    <select id="sim_slab" onchange="calculateScenarios()">
+                        <option value="slab_std">Standard Slab</option>
+                        <option value="slab_cust">Custom Slab</option>
+                        <option value="slab_prem">Premium Slab</option>
+                    </select>
+                </div>
+                <div class="sim-input-wrap">
+                    <label>Panel Size</label>
+                    <select id="sim_panel" onchange="calculateScenarios()">
+                        <option value="panel_std">Standard Size</option>
+                        <option value="panel_over">Oversized</option>
+                    </select>
+                </div>
+                <div class="sim-input-wrap">
+                    <label>Install Qty</label>
+                    <input type="number" id="sim_qty" value="1" min="1" onchange="calculateScenarios()" onkeyup="calculateScenarios()">
+                </div>
+                <div class="sim-input-wrap">
+                    <label>Slabs to Remove</label>
+                    <input type="number" id="sim_rem" value="0" min="0" onchange="calculateScenarios()" onkeyup="calculateScenarios()">
+                </div>
+                <div class="sim-input-wrap">
+                    <label>Trip Charge (Days)</label>
+                    <input type="number" id="sim_trip" value="0" min="0" onchange="calculateScenarios()" onkeyup="calculateScenarios()">
+                </div>
+                
+                <div class="sim-input-wrap" style="grid-column: span 2;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; text-transform: none; color: #333;">
+                        <input type="checkbox" id="sim_lived" onchange="calculateScenarios()" style="width: auto;"> 
+                        Apply Lived-In Home Surcharge
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; text-transform: none; color: #333; margin-top: 10px;">
+                        <input type="checkbox" id="sim_access" onchange="calculateScenarios()" style="width: auto;"> 
+                        Apply Limited Access Surcharge
+                    </label>
+                </div>
             </div>
-            <div class="result-row"><span>Internal Base Cost:</span> <strong id="scA_base"></strong></div>
-            <div class="result-row"><span>Removals & Fees:</span> <strong id="scA_fees"></strong></div>
-            <div class="result-row"><span>Total Internal Cost:</span> <strong id="scA_internal"></strong></div>
-            <div class="result-total"><span>Retail Price (100% Markup):</span> <span id="scA_retail"></span></div>
-            <div class="result-margin"><span>Min. Price (Maintains 35% Margin):</span> <span id="scA_min"></span></div>
+
+            <div class="result-row"><span>Internal Base Cost (Doors Only):</span> <strong id="res_base"></strong></div>
+            <div class="result-row"><span>Removals & Trip Fees:</span> <strong id="res_fees"></strong></div>
+            <div class="result-row"><span>Site Condition Multipliers:</span> <strong id="res_mult"></strong></div>
+            <div class="result-row" style="margin-top: 10px;"><span>Total Internal Cost:</span> <strong id="res_internal" style="color: var(--brand-dark);"></strong></div>
+            
+            <div class="result-total"><span>Retail Price (100% Markup):</span> <span id="res_retail"></span></div>
+            <div class="result-margin"><span>Min. Allowed Sales Price (35% Margin):</span> <span id="res_min"></span></div>
         </div>
 
-        <div class="scenario-box">
-            <h3>Scenario B: Premium Exterior Upgrade</h3>
-            <div class="scenario-details">
-                <strong>Qty:</strong> 2 Doors<br>
-                <strong>Specs:</strong> Exterior, Slider, Machining Yes, Premium Slab, Oversized Panel<br>
-                <strong>Labor:</strong> 2 Removals, 1 Trip Day, Lived-In Home (15%)
-            </div>
-            <div class="result-row"><span>Internal Base Cost:</span> <strong id="scB_base"></strong></div>
-            <div class="result-row"><span>Removals & Fees:</span> <strong id="scB_fees"></strong></div>
-            <div class="result-row"><span>Total Internal Cost:</span> <strong id="scB_internal"></strong></div>
-            <div class="result-total"><span>Retail Price (100% Markup):</span> <span id="scB_retail"></span></div>
-            <div class="result-margin"><span>Min. Price (Maintains 35% Margin):</span> <span id="scB_min"></span></div>
-        </div>
     </div>
 </div>
 
 <script>
-    // Master configuration of variables
+    // Master configuration of variables mapping exactly to app logic
     const variables = [
         { id: 'loc_int', cat: 'Location', name: 'Interior', type: '$', current: 50 },
         { id: 'loc_ext', cat: 'Location', name: 'Exterior', type: '$', current: 100 },
@@ -259,7 +318,7 @@
                     <td><span class="type-badge">${v.type}</span></td>
                     <td style="color:#888;">${v.current}</td>
                     <td>
-                        <input type="number" id="${v.id}" value="${v.current}" step="${step}" oninput="calculateScenarios()">
+                        <input type="number" class="matrix-input" id="${v.id}" value="${v.current}" step="${step}" oninput="calculateScenarios()">
                     </td>
                 </tr>
             `;
@@ -267,54 +326,60 @@
         calculateScenarios();
     }
 
+    // Safely pull values from matrix
     function getVal(id) {
         return parseFloat(document.getElementById(id).value) || 0;
     }
+    // Safely pull values from simulator dropdowns
+    function getSimVal(id) {
+        let el = document.getElementById(id);
+        if (el.tagName === 'SELECT') return getVal(el.value);
+        return parseFloat(el.value) || 0;
+    }
 
     function calculateScenarios() {
-        // --- SCENARIO A: 3x Interior, Swing, Standard, Standard, 3 Removals ---
-        let baseA = getVal('loc_int') + getVal('op_swing') + getVal('mach_no');
-        let slabAdderA = (getVal('loc_int') + getVal('op_swing')) * getVal('slab_std');
-        let prePanelA = baseA + slabAdderA;
-        let panelAdjA = prePanelA * getVal('panel_std');
+        // Pull Matrix variables based on Simulator Dropdown selections
+        let locCost = getSimVal('sim_loc');
+        let opCost = getSimVal('sim_op');
+        let machCost = getSimVal('sim_mach');
+        let slabMult = getSimVal('sim_slab');
+        let panelMult = getSimVal('sim_panel');
         
-        let doorCostA = panelAdjA * 3;
-        let remCostA = 3 * getVal('rem_cost');
-        let feesA = remCostA + 0; // 0 trip days
+        let qty = getSimVal('sim_qty');
+        let remQty = getSimVal('sim_rem');
+        let tripDays = getSimVal('sim_trip');
+
+        // Waterfall Math Engine (Matches App Exactly)
+        let base = locCost + opCost + machCost;
+        let slabAdder = (locCost + opCost) * slabMult;
+        let prePanel = base + slabAdder;
+        let panelAdjusted = prePanel * panelMult;
         
-        let internalA = doorCostA + feesA; // No site multipliers
-        let retailA = internalA * 2;
-        let minA = internalA / 0.65; // 35% margin floor
-
-        document.getElementById('scA_base').innerText = formatMoney(doorCostA);
-        document.getElementById('scA_fees').innerText = formatMoney(feesA);
-        document.getElementById('scA_internal').innerText = formatMoney(internalA);
-        document.getElementById('scA_retail').innerText = formatMoney(retailA);
-        document.getElementById('scA_min').innerText = formatMoney(minA);
-
-        // --- SCENARIO B: 2x Exterior, Slider, Machining, Premium, Oversized, 2 Removals, 1 Trip, Lived In ---
-        let baseB = getVal('loc_ext') + getVal('op_slider') + getVal('mach_yes');
-        let slabAdderB = (getVal('loc_ext') + getVal('op_slider')) * getVal('slab_prem');
-        let prePanelB = baseB + slabAdderB;
-        let panelAdjB = prePanelB * getVal('panel_over');
+        let totalBaseDoors = panelAdjusted * qty;
         
-        let doorCostB = panelAdjB * 2;
-        let remCostB = 2 * getVal('rem_cost');
-        let tripCostB = 1 * getVal('trip_cost');
+        let remCost = remQty * getVal('rem_cost');
+        let tripCost = tripDays * getVal('trip_cost');
         
-        // Multiplier applies to door + removals
-        let livedInAdder = (doorCostB + remCostB) * (getVal('mult_lived') / 100);
-        let feesB = remCostB + tripCostB + livedInAdder;
+        // Site Multipliers (Apply to doors + removals only)
+        let livedInMult = document.getElementById('sim_lived').checked ? (getVal('mult_lived') / 100) : 0;
+        let accessMult = document.getElementById('sim_access').checked ? (getVal('mult_access') / 100) : 0;
+        
+        let multiplierTotal = (totalBaseDoors + remCost) * (livedInMult + accessMult);
 
-        let internalB = doorCostB + feesB;
-        let retailB = internalB * 2;
-        let minB = internalB / 0.65;
+        // Final Internal Cost
+        let totalInternal = totalBaseDoors + remCost + tripCost + multiplierTotal;
 
-        document.getElementById('scB_base').innerText = formatMoney(doorCostB);
-        document.getElementById('scB_fees').innerText = formatMoney(feesB);
-        document.getElementById('scB_internal').innerText = formatMoney(internalB);
-        document.getElementById('scB_retail').innerText = formatMoney(retailB);
-        document.getElementById('scB_min').innerText = formatMoney(minB);
+        // Retail & Margin Limits
+        let retail = totalInternal * 2;
+        let minAllowed = totalInternal / 0.65; // Floor to protect 35% margin
+
+        // Push to UI
+        document.getElementById('res_base').innerText = formatMoney(totalBaseDoors);
+        document.getElementById('res_fees').innerText = formatMoney(remCost + tripCost);
+        document.getElementById('res_mult').innerText = formatMoney(multiplierTotal);
+        document.getElementById('res_internal').innerText = formatMoney(totalInternal);
+        document.getElementById('res_retail').innerText = formatMoney(retail);
+        document.getElementById('res_min').innerText = formatMoney(minAllowed);
     }
 
     function exportData() {
